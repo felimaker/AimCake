@@ -56,7 +56,7 @@ const DEFAULT_SETTINGS: PlatformSettings = {
   square_access_token: '',
   square_location_id: '',
   square_environment: 'sandbox',
-  trial_days_default: 3,
+  trial_days_default: 7,
   phone_bonus_days: 3,
   weekly_plan_days: 7,
   monthly_plan_days: 30,
@@ -95,6 +95,34 @@ export default function SuperAdminView({ toast }: Props) {
   const [daysToAdd, setDaysToAdd] = useState<number>(7);
   const [targetStatus, setTargetStatus] = useState<'active' | 'trial'>('active');
   const [adjusting, setAdjusting] = useState(false);
+
+  // Logs de pagos y webhooks
+  const [paymentLogs, setPaymentLogs] = useState<Array<{
+    id: string;
+    created_at: string;
+    provider: string;
+    environment: string;
+    event_type: string;
+    license_id: string | null;
+    status: string;
+    message: string | null;
+  }>>([]);
+  const [loadingLogs, setLoadingLogs] = useState(false);
+
+  const fetchPaymentLogs = async () => {
+    if (!supabase) return;
+    setLoadingLogs(true);
+    try {
+      const { data, error } = await supabase
+        .from('payment_logs')
+        .select('id, created_at, provider, environment, event_type, license_id, status, message')
+        .order('created_at', { ascending: false })
+        .limit(30);
+      if (!error && data) setPaymentLogs(data);
+    } finally {
+      setLoadingLogs(false);
+    }
+  };
 
   // Análisis IA
   const [aiAnalyzing, setAiAnalyzing] = useState(false);
@@ -532,6 +560,49 @@ Genera un informe estratégico conciso con:
       {/* TAB 2: PASARELAS DE PAGO (STRIPE & SQUARE)               */}
       {/* ======================================================== */}
       {activeTab === 'payments' && (
+        <>
+          <div className="card" style={{ marginBottom: 16 }}>
+            <div className="card-title">
+              <span>Auditoría y Logs de Pagos (Sandbox / Production)</span>
+              <button className="btn btn-sm btn-ghost" onClick={fetchPaymentLogs} disabled={loadingLogs}>
+                {loadingLogs ? 'Cargando...' : 'Actualizar Logs'}
+              </button>
+            </div>
+            <p className="faint" style={{ fontSize: 12.5, marginBottom: 10 }}>
+              Modo actual de Square: <strong>{settings.square_environment === 'production' ? 'PRODUCCIÓN (Cobro real)' : 'SANDBOX (Pruebas)'}</strong>.
+              {settings.square_environment === 'sandbox' && ' Los usuarios regulares verán aviso de pagos en mantenimiento.'}
+            </p>
+            {paymentLogs.length === 0 ? (
+              <p className="faint" style={{ fontSize: 12.5 }}>Sin eventos registrados aún. Pulsa &quot;Actualizar Logs&quot; tras probar un webhook.</p>
+            ) : (
+              <div style={{ overflowX: 'auto' }}>
+                <table className="table" style={{ fontSize: 12 }}>
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Entorno</th>
+                      <th>Evento</th>
+                      <th>Estado</th>
+                      <th>Licencia</th>
+                      <th>Detalle</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paymentLogs.map((log) => (
+                      <tr key={log.id}>
+                        <td>{new Date(log.created_at).toLocaleString()}</td>
+                        <td><span className={`chip xs ${log.environment === 'production' ? 'ok' : 'warn'}`}>{log.environment}</span></td>
+                        <td><code>{log.event_type}</code></td>
+                        <td>{log.status}</td>
+                        <td><code>{log.license_id ? `${log.license_id.slice(0, 8)}…` : '—'}</code></td>
+                        <td>{log.message ?? '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
         <div className="stack" style={{ gap: 20 }}>
           <div className="grid grid-2" style={{ gap: 20 }}>
             {/* Tarjeta Stripe */}
@@ -700,6 +771,7 @@ Genera un informe estratégico conciso con:
             </button>
           </div>
         </div>
+        </>
       )}
 
       {/* ======================================================== */}

@@ -298,7 +298,7 @@ export default function App() {
     mapping: ['Mapeo de controles', 'Asigna teclas y botones del ratón directamente para tu juego'],
     curve: ['Curva de respuesta', 'Ajusta la cinemática y sensibilidad de tu ratón para el Aim Assist'],
     devices: ['Dispositivos', 'Elige tu protocolo de asistencia, teclado y ratón exclusivos'],
-    license: ['Licencia y suscripción', 'Prueba gratuita de 3 días por equipo · Suscripción con Stripe'],
+    license: ['Licencia y suscripción', 'Prueba gratuita de 7 días por equipo · Suscripción con Square'],
     account: ['Cuenta AimCake', 'Gestiona tu acceso: correo, contraseña y Google vinculados a una misma cuenta'],
     superadmin: ['Consola SuperAdmin', 'Gestión global de usuarios registrados, monitoreo de licencias y días de suscripción'],
   };

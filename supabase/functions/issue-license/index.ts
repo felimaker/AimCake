@@ -42,6 +42,9 @@ Deno.serve(async (req) => {
 
     const { data: userData, error: userErr } = await supabase.auth.getUser();
     if (userErr || !userData.user) return json({ allowed: false, reason: 'Sesión inválida' }, 401);
+    if (!userData.user.email_confirmed_at) {
+      return json({ allowed: false, reason: 'Debes confirmar tu correo electrónico antes de activar la prueba.' }, 403);
+    }
 
     const { data, error } = await supabase.rpc('register_or_validate_device', { device_hwid: hwid });
     if (error) return json({ allowed: false, reason: error.message }, 400);

@@ -31,10 +31,15 @@ export default function LandingPage({ user, onGoApp, onGoLogin, onGoRegister, on
     }
   };
 
+  const canDownload = Boolean(user && user.emailConfirmed);
+
   const handleDownloadClick = (e: React.MouseEvent) => {
     if (!user) {
       e.preventDefault();
-      onRequireAuth('Crea tu cuenta gratuita o inicia sesión para descargar AimCake y activar tu Aim Assist.');
+      onRequireAuth('Inicia sesión o regístrate y confirma tu correo para descargar AimCake.');
+    } else if (!user.emailConfirmed) {
+      e.preventDefault();
+      onRequireAuth('Confirma tu correo electrónico para desbloquear la descarga de AimCake.');
     }
   };
 
@@ -75,14 +80,24 @@ export default function LandingPage({ user, onGoApp, onGoLogin, onGoRegister, on
               <button id="nav-btn-app" className="btn" onClick={onGoApp}>
                 <IconGamepad /> Abrir Panel
               </button>
-              <a
-                id="nav-btn-download"
-                href="/downloads/aimcake_setup.exe"
-                download="aimcake_setup.exe"
-                className="btn btn-primary land-dl-pill"
-              >
-                <IconDownload /> Descargar aimcake_setup.exe
-              </a>
+              {canDownload ? (
+                <a
+                  id="nav-btn-download"
+                  href="/downloads/aimcake_setup.exe"
+                  download="aimcake_setup.exe"
+                  className="btn btn-primary land-dl-pill"
+                >
+                  <IconDownload /> Descargar aimcake_setup.exe
+                </a>
+              ) : (
+                <button
+                  id="nav-btn-download"
+                  className="btn btn-primary land-dl-pill"
+                  onClick={handleDownloadClick}
+                >
+                  <IconDownload /> Descargar aimcake_setup.exe
+                </button>
+              )}
             </>
           ) : (
             <>

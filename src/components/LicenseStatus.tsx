@@ -185,7 +185,7 @@ export default function LicenseStatus({ hwid, license, isDebug, onGoAccount, acc
             <li><IconCheck /> Planes Semanal ($5), Mensual ($15) y Anual ($100)</li>
           </ul>
           <button id="subscribe" className="btn btn-primary btn-block" onClick={license.subscribe} disabled={!license.session || license.busy || isActive}>
-            {isActive ? 'Ya eres Pro' : license.session ? 'Suscribirse con Stripe' : demoSession ? 'Requiere Supabase configurado' : 'Inicia sesión para suscribirte'}
+            {isActive ? 'Ya eres Pro' : license.session ? 'Suscribirse con Square' : demoSession ? 'Requiere Supabase configurado' : 'Inicia sesión para suscribirte'}
           </button>
         </section>
       </div>

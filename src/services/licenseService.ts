@@ -1,6 +1,6 @@
 /**
  * Servicio de licencias: autenticación Supabase + emisión de tokens Ed25519
- * (Edge Function `issue-license`) + checkout de Stripe (`create-checkout`).
+ * (Edge Function `issue-license`) + checkout de Square (`create-square-checkout`).
  */
 import { createClient, type AuthChangeEvent, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import type { LicenseToken } from '../types';
@@ -77,7 +77,7 @@ interface IssueResponse {
   reason?: string;
 }
 
-/** Registra el HWID (trial único de 3 días) y obtiene un token firmado por el servidor. */
+/** Registra el HWID (trial único de 7 días) y obtiene un token firmado por el servidor. */
 export async function requestLicense(hwid: string): Promise<LicenseToken> {
   if (!supabase) throw new Error('Servidor de licencias no configurado.');
   const { data, error } = await supabase.functions.invoke<IssueResponse>('issue-license', { body: { hwid } });
@@ -90,10 +90,10 @@ export async function requestLicense(hwid: string): Promise<LicenseToken> {
   return token;
 }
 
-/** Crea una sesión de Stripe Checkout para la suscripción y devuelve su URL. */
+/** Crea una sesión de Square Checkout para la suscripción y devuelve su URL. */
 export async function createCheckout(hwid: string): Promise<string> {
   if (!supabase) throw new Error('Servidor de licencias no configurado.');
-  const { data, error } = await supabase.functions.invoke<{ url: string }>('create-checkout', { body: { hwid } });
+  const { data, error } = await supabase.functions.invoke<{ url: string }>('create-square-checkout', { body: { hwid } });
   if (error) throw new Error(error.message);
   if (!data?.url) throw new Error('No se pudo crear la sesión de pago.');
   return data.url;
@@ -104,7 +104,7 @@ export function createDevToken(hwid: string): LicenseToken {
   const payload = JSON.stringify({
     user_id: 'dev-local',
     hwid,
-    expires_at: Math.floor(Date.now() / 1000) + 3 * 86400,
+    expires_at: Math.floor(Date.now() / 1000) + 7 * 86400,
     status: 'trial',
   });
   return { payload, signature: 'DEV' };

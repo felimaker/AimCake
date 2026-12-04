@@ -85,7 +85,7 @@ export default function DownloadCard({ userEmail, compact, onRequireLogin }: Pro
                   <IconLock />
                   <span>
                     <strong>Crear cuenta para descargar aimcake_setup.exe</strong>
-                    <small>Acceso inmediato · 3 días de prueba gratis</small>
+                    <small>Acceso inmediato · 7 días de prueba gratis</small>
                   </span>
                 </button>
                 <small className="faint" style={{ fontSize: 11.5 }}>
