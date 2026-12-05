@@ -19,10 +19,6 @@ src-tauri/gen/
 **/*.rs.bk
 
 # Environment variables & secrets (CRITICAL: NEVER COMMIT)
-.env
-.env.local
-.env.production
-.env.staging
 .env.*.local
 *.pfx
 *.pem
@@ -44,7 +40,6 @@ yarn-error.log*
 pnpm-debug.log*
 
 # IDE & Editor caches
-.vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
 .idea/
@@ -66,3 +61,4 @@ Thumbs.db
 
 # Other
 DOC.md
+config.bat

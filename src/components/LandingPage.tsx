@@ -658,6 +658,27 @@ export default function LandingPage({ user, onGoApp, onGoLogin, onGoRegister, on
           <small className="faint">© 2026 AimCake. Todos los derechos reservados. No afiliado con Microsoft o Sony.</small>
           <div className="row" style={{ gap: 12 }}>
             <span className="chip sm ok"><span className="dot" /> Servidores y pasarela activos</span>
+            <a
+              href="/propuesta/"
+              title="Propuesta Web"
+              aria-label="Propuesta Web"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: 24,
+                height: 24,
+                borderRadius: 6,
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                color: 'inherit',
+                fontSize: 12,
+                fontWeight: 700,
+                textDecoration: 'none',
+                opacity: 0.7,
+              }}
+            >
+              P
+            </a>
           </div>
         </div>
       </footer>
